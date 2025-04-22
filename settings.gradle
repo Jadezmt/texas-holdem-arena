@@ -1,0 +1,4 @@
+rootProject.name = 'card-arena'
+
+include 'engine'
+include 'server'
