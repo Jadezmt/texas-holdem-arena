@@ -1,0 +1,66 @@
+spring:
+  application:
+    name: card-arena
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/cardarena}
+    username: ${DB_USER:cardarena}
+    password: ${DB_PASSWORD:cardarena}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+      timeout: 2s
+      connect-timeout: 2s
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    redis:
+      # Redis only backs the leaderboard cache; the app stays up without it.
+      enabled: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+app:
+  jwt:
+    # Local development only. Deployments must provide JWT_SECRET (enforced under the prod profile).
+    secret: ${JWT_SECRET:dev-only-signing-key-change-me-0123456789}
+    ttl: 24h
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+game:
+  turn-timeout: 25s
+  showdown-duration: 7s
+  uncontested-duration: 3s
+  runout-delay: 1500ms
+  bot-delay-min: 700ms
+  bot-delay-max: 1800ms
+  disconnect-grace: 20s
+  idle-room-timeout: 5m
+  max-rooms: 200
+
+logging:
+  level:
+    com.cardarena: INFO
