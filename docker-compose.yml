@@ -1,0 +1,68 @@
+# Local infrastructure and, with the "app" profile, the whole stack.
+#
+#   docker compose up -d                      # PostgreSQL + Redis only (for ./gradlew bootRun)
+#   docker compose --profile app up --build   # everything, served at http://localhost:8088
+name: card-arena
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cardarena
+      POSTGRES_USER: cardarena
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-cardarena}
+    ports:
+      - "127.0.0.1:5433:5432"   # 5433 on the host, so it never clashes with a local PostgreSQL
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cardarena -d cardarena"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  server:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/cardarena
+      DB_USER: cardarena
+      DB_PASSWORD: ${DB_PASSWORD:-cardarena}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      # Required: copy .env.example to .env and set a private value.
+      JWT_SECRET: ${JWT_SECRET:-}
+      CORS_ALLOWED_ORIGINS: ${PUBLIC_ORIGIN:-http://localhost:8088}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Not published: the API is reached through the web container's reverse proxy.
+    expose:
+      - "8080"
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ./web
+    ports:
+      - "8088:80"
+    depends_on:
+      - server
+
+volumes:
+  pgdata:
