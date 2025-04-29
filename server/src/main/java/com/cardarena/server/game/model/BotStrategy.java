@@ -25,6 +25,17 @@ public final class BotStrategy {
 
   /** Random deals played out to estimate equity. Runs inside the room lock: keep it cheap. */
   static final int EQUITY_SAMPLES = 200;
+  /** Deals played out when the decision is for a large part of the stack: worth more care. */
+  static final int BIG_CALL_SAMPLES = 400;
+  /**
+   * How much better than break-even a hand must be to call a big bet from a player who has
+   * not been shoving: a big bet usually means a better-than-random hand.
+   */
+  static final double RESPECT = 0.09;
+  /** How much of that respect each earlier shove by the bettor takes away. */
+  static final double RESPECT_LOST_PER_SHOVE = 0.03;
+  /** However often someone shoves, a call still needs a small edge. */
+  static final double MIN_RESPECT = 0.02;
 
   private static final List<Card> FULL_DECK = new Deck().deal(Deck.SIZE);
 
@@ -43,6 +54,10 @@ public final class BotStrategy {
    * @param canRaise   whether a bet or raise is allowed at all
    * @param minRaiseTo smallest legal total bet when raising
    * @param maxRaiseTo the bot's all-in
+   * @param facing     opponents who have already put in the bet the bot must call (at
+   *                   least 1); the others still in may well fold
+   * @param pressure   in how many earlier hands of the match the player setting the price
+   *                   moved all-in; a habitual shover gets called with weaker hands
    */
   public record Spot(
       List<Card> hole,
@@ -56,7 +71,17 @@ public final class BotStrategy {
       boolean canRaise,
       int minRaiseTo,
       int maxRaiseTo,
-      int bigBlind) {
+      int bigBlind,
+      int facing,
+      int pressure) {
+
+    /** A spot against one bettor with no history of shoving. */
+    public Spot(List<Card> hole, List<Card> board, int opponents, int pot, int toCall, int bet,
+        int stack, int currentBet, boolean canRaise, int minRaiseTo, int maxRaiseTo,
+        int bigBlind) {
+      this(hole, board, opponents, pot, toCall, bet, stack, currentBet, canRaise, minRaiseTo,
+          maxRaiseTo, bigBlind, 1, 0);
+    }
   }
 
   /**
@@ -99,14 +124,15 @@ public final class BotStrategy {
     }
 
     int reraise = spot.currentBet() * 3;
-    boolean bigCall = spot.toCall() > spot.stack() * 2 / 5;
     if (score >= 12) {
       return roll < 70 ? raiseTo(spot, reraise, true) : callOrCheck(spot);
     }
+    if (isBigCall(spot)) {
+      // A shove, or close to one. Point counts are no use here: what matters is whether
+      // the hand wins often enough at showdown to be worth the price.
+      return standOrFold(spot, random);
+    }
     if (score >= 10) {
-      if (bigCall && score < 11) {
-        return foldOrCheck(spot);
-      }
       return roll < 20 ? raiseTo(spot, reraise, false) : callOrCheck(spot);
     }
     if (score >= 7) {
@@ -117,6 +143,28 @@ public final class BotStrategy {
       return spot.toCall() <= 2 * bb && roll < 50 ? callOrCheck(spot) : foldOrCheck(spot);
     }
     return foldOrCheck(spot);
+  }
+
+  /** Whether calling would cost a large part of the bot's stack. */
+  private static boolean isBigCall(Spot spot) {
+    return spot.toCall() > spot.stack() * 2 / 5 || spot.toCall() >= 15 * spot.bigBlind();
+  }
+
+  /**
+   * Faces a bet for a large part of the stack before the flop: calls when the hand's
+   * equity against the players already in beats the pot odds by enough, and folds
+   * otherwise. "Enough" shrinks every time the bettor has shoved before, so pushing all-in
+   * hand after hand stops working.
+   */
+  private static Decision standOrFold(Spot spot, Random random) {
+    double equity = equity(spot.hole(), spot.board(), spot.facing(), BIG_CALL_SAMPLES, random);
+    double potOdds = spot.toCall() / (double) (spot.pot() + spot.toCall());
+    return equity >= potOdds + respect(spot) ? callOrCheck(spot) : foldOrCheck(spot);
+  }
+
+  /** The edge over break-even a bot wants before calling this bettor's big bets. */
+  private static double respect(Spot spot) {
+    return Math.max(MIN_RESPECT, RESPECT - RESPECT_LOST_PER_SHOVE * spot.pressure());
   }
 
   /**
@@ -182,10 +230,13 @@ public final class BotStrategy {
       int raise = spot.currentBet() + (pot + spot.toCall()) / 2;
       return roll < 15 ? raiseTo(spot, raise, false) : callOrCheck(spot);
     }
-    if (equity >= potOdds + 0.08) {
-      // Getting the right price - but not for half the stack on a coin flip or worse.
+    double respect = respect(spot);
+    if (equity >= potOdds + respect) {
+      // Getting the right price - but not for half the stack on a coin flip or worse,
+      // unless the bettor has been shoving so often that a coin flip is a bargain.
       boolean stackAtRisk = spot.toCall() >= spot.stack() / 2;
-      return stackAtRisk && equity < 0.50 ? foldOrCheck(spot) : callOrCheck(spot);
+      double needed = 0.50 - (RESPECT - respect);
+      return stackAtRisk && equity < needed ? foldOrCheck(spot) : callOrCheck(spot);
     }
     if (equity >= 0.30 && roll < 6) {
       return raiseTo(spot, spot.minRaiseTo(), false); // a semi-bluff

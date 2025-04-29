@@ -21,6 +21,8 @@ public final class Seat {
   // Match state
   private int stack;
   private int bustedAtHand;
+  private int shoves;
+  private boolean shovedThisHand;
 
   // Hand state
   private List<Card> holeCards = List.of();
@@ -62,15 +64,21 @@ public final class Seat {
     stack = startingStack;
     bustedAtHand = 0;
     clearHand();
+    shoves = 0;
   }
 
   void leaveTable() {
     stack = 0;
     bustedAtHand = 0;
     clearHand();
+    shoves = 0;
   }
 
   void clearHand() {
+    if (shovedThisHand) {
+      shoves++;
+      shovedThisHand = false;
+    }
     holeCards = List.of();
     inHand = false;
     folded = false;
@@ -109,6 +117,19 @@ public final class Seat {
     if (stack == 0) {
       allIn = true;
     }
+  }
+
+  /** Notes that the seat pushed its whole stack in as a big bet or raise this hand. */
+  void markShove() {
+    shovedThisHand = true;
+  }
+
+  /**
+   * In how many earlier hands of this match the seat moved all-in as a big bet or raise.
+   * Bots read it as a tell: someone who shoves hand after hand cannot always have it.
+   */
+  public int shoves() {
+    return shoves;
   }
 
   /** Takes back the part of a bet nobody could match. */

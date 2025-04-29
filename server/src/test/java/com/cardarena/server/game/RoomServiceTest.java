@@ -262,7 +262,7 @@ class RoomServiceTest {
     service.join(code, BOB);
     service.start(code, ALICE);
     assertThat(turn().playerId()).as("heads-up the button acts first").isEqualTo("u1");
-    assertThat(events.lastHandByUser.get(1L).handRank()).isNull();
+    assertThat(events.lastHandByUser.get(1L).handRank()).as("named from the deal").isNotNull();
 
     act(service, code, ALICE, ActionType.CALL, null);
     assertThat(turn().playerId()).isEqualTo("u2");

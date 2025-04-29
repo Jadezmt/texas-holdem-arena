@@ -3,7 +3,7 @@ import { CardBack, CardFace } from '../components/CardFace'
 import { formatChips } from '../format'
 import { actionLabel, actionTone, streetLabel } from '../game/betting'
 import { cardId, includesCard } from '../game/cards'
-import { handRankLabel } from '../game/hands'
+import { describeHand, handRankLabel } from '../game/hands'
 import { wasUncontested } from '../game/pots'
 import { rotateToViewer, seatPositions, type SeatPosition } from '../game/seats'
 import { useNow } from '../hooks'
@@ -229,6 +229,7 @@ function TableSeat({
     >
       <div className={classes.join(' ')}>
         <SeatCards room={room} player={player} isMe={isMe} hand={hand} entry={entry} />
+        {isMe && <MadeHand room={room} player={player} hand={hand} />}
         <div className="seat-plate">
           <span className="seat-avatar" aria-hidden="true">
             {player.bot ? '🤖' : player.name.charAt(0).toUpperCase()}
@@ -319,6 +320,26 @@ function SeatCards({
         </li>
       ))}
     </ul>
+  )
+}
+
+/**
+ * What the viewer's own cards make right now - "Ace high" from the deal, then whatever the
+ * board adds - so they never have to work it out or wait for the showdown to be told.
+ */
+function MadeHand({
+  room,
+  player,
+  hand,
+}: Pick<TableSeatProps, 'room' | 'player' | 'hand'>) {
+  if (room.status !== 'PLAYING' || !player.inHand || player.folded || hand === null || hand.handRank === null) {
+    return null
+  }
+  const text = describeHand(hand.handRank, hand.bestCards)
+  return (
+    <span className="made-hand" role="status" aria-label={`Your hand: ${text}`}>
+      {text}
+    </span>
   )
 }
 

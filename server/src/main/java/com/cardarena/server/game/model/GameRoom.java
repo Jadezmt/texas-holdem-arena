@@ -4,6 +4,7 @@ import com.cardarena.engine.card.Card;
 import com.cardarena.engine.card.Deck;
 import com.cardarena.engine.hand.Hand;
 import com.cardarena.engine.hand.HandEvaluator;
+import com.cardarena.engine.hand.HandRank;
 import com.cardarena.server.game.dto.HandView;
 import com.cardarena.server.game.dto.RoomSnapshot;
 import com.cardarena.server.game.dto.RoomSnapshot.PlayerView;
@@ -50,6 +51,8 @@ public final class GameRoom {
 
   /** Cards dealt face down to each seat. */
   public static final int HOLE_CARDS = 2;
+  /** An all-in bet or raise of at least this many big blinds counts as a shove. */
+  static final int SHOVE_BIG_BLINDS = 10;
   /** The buy-in, and so every starting stack, is this many big blinds. */
   public static final int BUY_IN_BIG_BLINDS = 50;
 
@@ -369,9 +372,16 @@ public final class GameRoom {
   BotStrategy.Spot botSpot(Seat seat) {
     TurnOptions options = turn();
     int opponents = (int) seats.stream().filter(s -> s != seat && s.isLive()).count();
+    // The seats that have already put in the price the bot is being asked to pay.
+    List<Seat> atThePrice = seats.stream()
+        .filter(s -> s != seat && s.isInHand() && !s.hasFolded()
+            && currentBet > 0 && (s.isAllIn() || s.bet() >= currentBet))
+        .toList();
+    int pressure = atThePrice.stream().mapToInt(Seat::shoves).max().orElse(0);
     return new BotStrategy.Spot(seat.holeCards(), List.copyOf(board), opponents, pot(),
         options.toCall(), seat.bet(), seat.stack(), currentBet, options.canRaise(),
-        options.minRaiseTo(), options.maxRaiseTo(), bigBlind);
+        options.minRaiseTo(), options.maxRaiseTo(), bigBlind, Math.max(1, atThePrice.size()),
+        pressure);
   }
 
   private void apply(Seat seat, ActionType type, int amount) {
@@ -429,6 +439,9 @@ public final class GameRoom {
     // Otherwise this is an all-in for less than a full raise: it must be called, but seats
     // that have already acted may not raise again because of it.
     currentBet = raiseTo;
+    if (seat.isAllIn() && raiseTo >= SHOVE_BIG_BLINDS * bigBlind) {
+      seat.markShove();
+    }
     seat.record(seat.isAllIn() ? ActionType.ALL_IN
         : opening ? ActionType.BET : ActionType.RAISE);
   }
@@ -869,14 +882,22 @@ public final class GameRoom {
     return seatOfUser(userId)
         .filter(s -> status != RoomStatus.WAITING && s.isInHand())
         .map(s -> {
-          Hand best = null;
-          if (board.size() >= Street.FLOP.boardCards()) {
-            List<Card> cards = new ArrayList<>(s.holeCards());
-            cards.addAll(board);
-            best = HandEvaluator.evaluate(cards);
+          if (board.size() < Street.FLOP.boardCards()) {
+            // Before the flop two cards are either a pair or just a high card.
+            List<Card> hole = s.holeCards();
+            Card first = hole.get(0);
+            Card second = hole.get(1);
+            if (first.rank() == second.rank()) {
+              return new HandView(code, handNumber, hole, HandRank.PAIR, hole);
+            }
+            Card high = first.rank().getRankValue() >= second.rank().getRankValue()
+                ? first : second;
+            return new HandView(code, handNumber, hole, HandRank.HIGH_CARD, List.of(high));
           }
-          return new HandView(code, handNumber, s.holeCards(),
-              best == null ? null : best.rank(), best == null ? null : best.cards());
+          List<Card> cards = new ArrayList<>(s.holeCards());
+          cards.addAll(board);
+          Hand best = HandEvaluator.evaluate(cards);
+          return new HandView(code, handNumber, s.holeCards(), best.rank(), best.cards());
         })
         .orElse(null);
   }

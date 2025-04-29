@@ -4,7 +4,10 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import { ToastProvider } from './components/ToastProvider'
+import { installAudioUnlock } from './sound/audio'
 import './styles.css'
+
+installAudioUnlock()
 
 const root = document.getElementById('root')
 if (root === null) {

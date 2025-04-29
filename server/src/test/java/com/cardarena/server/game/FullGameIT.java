@@ -106,7 +106,8 @@ class FullGameIT extends IntegrationTest {
       HandView aliceCards = aliceHand.awaitMatching(h -> h.handNumber() == 1);
       HandView bobCards = bobHand.awaitMatching(h -> h.handNumber() == 1);
       assertThat(aliceCards.cards()).hasSize(2).doesNotContainAnyElementsOf(bobCards.cards());
-      assertThat(aliceCards.handRank()).as("no board yet").isNull();
+      assertThat(aliceCards.handRank()).as("a pair or a high card before the flop").isNotNull();
+      assertThat(aliceCards.bestCards()).isSubsetOf(aliceCards.cards());
       // The REST view agrees with the pushed hand, which is what a reconnecting client
       // uses - and it never shows anyone else's cards.
       JsonNode aliceView = get("/api/rooms/" + code, alice.token()).body();
@@ -171,7 +172,7 @@ class FullGameIT extends IntegrationTest {
       assertThat(flop.turn().playerId()).as("after the flop the big blind acts first")
           .isEqualTo(aliceId);
       HandView aliceOnFlop = aliceHand.awaitMatching(
-          h -> h.handNumber() == 2 && h.handRank() != null);
+          h -> h.handNumber() == 2 && h.bestCards() != null && h.bestCards().size() == 5);
       assertThat(aliceOnFlop.bestCards()).hasSize(5).containsAll(aliceOnFlop.cards().stream()
           .filter(aliceOnFlop.bestCards()::contains).toList());
       aliceTab.send(action, new ActionRequest(flop.turn().actionId(), ActionType.RAISE, 20));

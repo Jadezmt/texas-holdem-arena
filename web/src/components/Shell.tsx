@@ -5,6 +5,7 @@ import { formatChips } from '../format'
 import { STAY_IN_LOBBY } from '../navigation'
 import { ConnectionBadge } from './ConnectionBadge'
 import { HowToPlay } from './HowToPlay'
+import { SoundToggle } from '../sound/SoundToggle'
 
 /** Page frame for signed-in screens: brand, navigation, connection state and account. */
 export function Shell({ children }: { children: ReactNode }) {
@@ -29,6 +30,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
         <div className="topbar-account">
           <HowToPlay />
+          <SoundToggle />
           <ConnectionBadge />
           <span className="user-chip">
             <strong>{user.username}</strong>

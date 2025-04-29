@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { HandRank } from '../types'
 import { cardId } from './cards'
-import { HAND_RANKS, handRankLabel, handRankStrength } from './hands'
+import type { Card } from '../types'
+import { HAND_RANKS, describeHand, handRankLabel, handRankStrength } from './hands'
 
 const ALL: HandRank[] = [
   'HIGH_CARD',
@@ -44,5 +45,31 @@ describe('hand ranks', () => {
       expect(info.example).toHaveLength(5)
       expect(new Set(info.example.map(cardId)).size).toBe(5)
     }
+  })
+})
+
+describe('describing a hand in words', () => {
+  const cards = (...ranks: Card['rank'][]): Card[] => ranks.map((rank) => ({ rank, suit: 'SPADES' }))
+
+  it.each([
+    ['HIGH_CARD', cards('ACE'), 'Ace high'],
+    ['HIGH_CARD', cards('KING', 'JACK', 'NINE', 'FOUR', 'TWO'), 'King high'],
+    ['PAIR', cards('KING', 'KING'), 'Pair of Kings'],
+    ['PAIR', cards('SIX', 'SIX', 'ACE', 'TEN', 'FOUR'), 'Pair of Sixes'],
+    ['TWO_PAIR', cards('JACK', 'JACK', 'TEN', 'TEN', 'QUEEN'), 'Two pair, Jacks and Tens'],
+    ['THREE_OF_A_KIND', cards('TWO', 'TWO', 'TWO', 'ACE', 'KING'), 'Three Twos'],
+    ['STRAIGHT', cards('FIVE', 'FOUR', 'THREE', 'TWO', 'ACE'), 'Straight, Five high'],
+    ['FLUSH', cards('ACE', 'JACK', 'NINE', 'FOUR', 'TWO'), 'Flush, Ace high'],
+    ['FULL_HOUSE', cards('TEN', 'TEN', 'TEN', 'FOUR', 'FOUR'), 'Full house, Tens over Fours'],
+    ['FOUR_OF_A_KIND', cards('NINE', 'NINE', 'NINE', 'NINE', 'ACE'), 'Four Nines'],
+    ['STRAIGHT_FLUSH', cards('NINE', 'EIGHT', 'SEVEN', 'SIX', 'FIVE'), 'Straight flush, Nine high'],
+    ['ROYAL_FLUSH', cards('ACE', 'KING', 'QUEEN', 'JACK', 'TEN'), 'Royal flush'],
+  ] as const)('%s reads as "%s"', (rank, best, expected) => {
+    expect(describeHand(rank, best)).toBe(expected)
+  })
+
+  it('falls back to the category name when the cards are unknown', () => {
+    expect(describeHand('TWO_PAIR', null)).toBe('Two pair')
+    expect(describeHand('FULL_HOUSE', [])).toBe('Full house')
   })
 })
