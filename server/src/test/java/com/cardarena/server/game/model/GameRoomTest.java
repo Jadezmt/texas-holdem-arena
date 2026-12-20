@@ -686,8 +686,8 @@ class GameRoomTest {
       HandView preflop = table.room.handOf(1);
       assertThat(preflop.cards()).isEqualTo(Cards.of("As Ad"));
       assertThat(preflop.handNumber()).isEqualTo(1);
-      assertThat(preflop.handRank()).isNull();
-      assertThat(preflop.bestCards()).isNull();
+      assertThat(preflop.handRank()).as("two cards are already a pair").isEqualTo(HandRank.PAIR);
+      assertThat(preflop.bestCards()).isEqualTo(Cards.of("As Ad"));
       assertThat(table.room.takeHandViewsChanged()).isTrue();
       assertThat(table.room.takeHandViewsChanged()).isFalse();
 
@@ -697,6 +697,31 @@ class GameRoomTest {
       assertThat(flop.handRank()).isEqualTo(HandRank.THREE_OF_A_KIND);
       assertThat(flop.bestCards()).isEqualTo(Cards.of("Ac Ad As 9h 7d"));
       assertThat(table.room.handOf(2).handRank()).isEqualTo(HandRank.PAIR);
+    }
+
+    @Test
+    void beforeTheFlopUnpairedCardsAreAHighCardNamedByTheBiggerOne() {
+      Table table = new Table(2).deal("", "7c Kd", "Ks Kh");
+
+      HandView view = table.room.handOf(1);
+      assertThat(view.handRank()).isEqualTo(HandRank.HIGH_CARD);
+      assertThat(view.bestCards()).isEqualTo(Cards.of("Kd"));
+    }
+
+    @Test
+    void aBigAllInIsRememberedAsAShoveFromTheNextHandOn() {
+      Table table = new Table(2).deal("", "As Ad", "7c 2d");
+      table.allIn(0);
+      assertThat(table.seat(0).shoves()).as("not counted while the hand is on").isZero();
+      // The bot-facing view of the spot: one seat at the price, no history yet.
+      BotStrategy.Spot first = table.room.botSpot(table.seat(1));
+      assertThat(first.facing()).isEqualTo(1);
+      assertThat(first.pressure()).isZero();
+      table.fold(1);
+
+      table.deal("", "Ks Kd", "7h 2s");
+      assertThat(table.seat(0).shoves()).isEqualTo(1);
+      assertThat(table.seat(1).shoves()).isZero();
     }
 
     @Test

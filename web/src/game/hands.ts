@@ -1,4 +1,5 @@
 import type { Card, HandRank } from '../types'
+import { rankName, rankNamePlural } from './cards'
 
 /**
  * The ten poker hand categories. The client never ranks hands itself - the server evaluates
@@ -83,6 +84,48 @@ const BY_RANK = new Map(HAND_RANKS.map((info) => [info.rank, info]))
 
 export function handRankLabel(rank: HandRank): string {
   return BY_RANK.get(rank)?.label ?? rank
+}
+
+/**
+ * A hand in words, as a player would say it: "Pair of Kings", "Ace high", "Full house,
+ * Tens over Fours". `bestCards` is the server's reading order - the cards that make the
+ * category first, then kickers - so the names come straight from the front of it. Falls
+ * back to the plain category name when the cards are not known.
+ */
+export function describeHand(rank: HandRank, bestCards: readonly Card[] | null): string {
+  const label = handRankLabel(rank)
+  const first = bestCards?.[0]
+  if (first === undefined || bestCards === null) {
+    return label
+  }
+  switch (rank) {
+    case 'HIGH_CARD':
+      return `${rankName(first.rank)} high`
+    case 'PAIR':
+      return `Pair of ${rankNamePlural(first.rank)}`
+    case 'TWO_PAIR': {
+      const second = bestCards[2]
+      return second === undefined
+        ? label
+        : `Two pair, ${rankNamePlural(first.rank)} and ${rankNamePlural(second.rank)}`
+    }
+    case 'THREE_OF_A_KIND':
+      return `Three ${rankNamePlural(first.rank)}`
+    case 'STRAIGHT':
+    case 'FLUSH':
+    case 'STRAIGHT_FLUSH':
+      return `${label}, ${rankName(first.rank)} high`
+    case 'FULL_HOUSE': {
+      const pair = bestCards[3]
+      return pair === undefined
+        ? label
+        : `Full house, ${rankNamePlural(first.rank)} over ${rankNamePlural(pair.rank)}`
+    }
+    case 'FOUR_OF_A_KIND':
+      return `Four ${rankNamePlural(first.rank)}`
+    case 'ROYAL_FLUSH':
+      return label
+  }
 }
 
 /** 0 for a high card up to 9 for a royal flush. */

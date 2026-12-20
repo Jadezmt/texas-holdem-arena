@@ -19,10 +19,13 @@ Hold'em for chips against friends or bots.
   side pots, and a 25-second turn clock.
 - **Real-time multiplayer** — 2–6 seats per table; every action is pushed to all players
   over WebSocket.
-- **Bots** — fill empty seats with bots that play pot odds and occasionally bluff.
+- **Bots** — fill empty seats with bots that play pot odds, occasionally bluff, and call
+  lighter against a player who keeps going all-in.
 - **Chip wallet** — a persistent balance with a daily bonus and a full transaction history.
 - **Ratings and history** — Elo ratings, a leaderboard, and a hand-by-hand log of every match.
 - **Accounts** — registration and sign-in with BCrypt-hashed passwords and JWT sessions.
+- **Table feel** — synthesised sound effects for cards, chips, checks and wins (with a mute
+  button), and your current hand named from the deal onwards ("Pair of Kings").
 - **Reconnects** — reload the page or lose your connection and you return to your seat.
 
 ## How to play
@@ -83,8 +86,8 @@ To try multiplayer alone, sign in as a second user in a private window, or add b
 ## Tests
 
 ```bash
-./gradlew build            # 219 backend tests (unit + integration)
-cd web && npm run test     # 72 client tests
+./gradlew build            # 233 backend tests (unit + integration)
+cd web && npm run test     # 103 client tests
 ```
 
 Integration tests run against real PostgreSQL and Redis through Testcontainers, and include

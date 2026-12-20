@@ -29,6 +29,7 @@ import type {
   RoomSnapshot,
   RoomStatus,
 } from '../types'
+import { TableSounds } from '../sound/TableSounds'
 
 const CHAT_HISTORY = 100
 const URGENT_MS = 5000
@@ -188,6 +189,7 @@ function RoomScreen({ code }: { code: string }) {
 
   return (
     <div className="room">
+      <TableSounds state={state} myPlayerId={myPlayerId} />
       <header className="room-head">
         <div>
           <h1>{room.name}</h1>

@@ -34,6 +34,17 @@ export function rankValue(rank: Rank): number {
   return RANKS[rank].value
 }
 
+/** A rank in words, e.g. "King". */
+export function rankName(rank: Rank): string {
+  return RANKS[rank].name
+}
+
+/** A rank in words for more than one card, e.g. "Kings", "Sixes". */
+export function rankNamePlural(rank: Rank): string {
+  const name = RANKS[rank].name
+  return name.endsWith('x') ? `${name}es` : `${name}s`
+}
+
 /** Stable identity for a card, usable as a React key or a set member. */
 export function cardId(card: Card): string {
   return `${card.rank}:${card.suit}`

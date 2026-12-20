@@ -158,6 +158,43 @@ class BotStrategyTest {
     assertThat(count(spot, ActionType.CALL)).isEqualTo(200);
   }
 
+  /** Heads-up before the flop, the opponent has pushed all 500 chips in over the blinds. */
+  private static Spot facingShove(String hole, int pressure) {
+    return new Spot(Cards.of(hole), List.of(), 1, 515, 490, BB, 490, 500, false, 500, 500, BB,
+        1, pressure);
+  }
+
+  @ParameterizedTest(name = "{0} calls a shove")
+  @CsvSource({"As Qd", "9s 9d", "Kh Qh", "Ac Jc", "As Kd", "Ts Td"})
+  void aStrongHandCallsAnAllInInsteadOfAlwaysFolding(String hole) {
+    assertThat(count(facingShove(hole, 0), ActionType.CALL)).isGreaterThan(190);
+  }
+
+  @ParameterizedTest(name = "{0} folds to a shove")
+  @CsvSource({"7s 2d", "9c 4d", "8h 3s", "Jd 5c"})
+  void aWeakHandStillFoldsToAnAllIn(String hole) {
+    assertThat(count(facingShove(hole, 0), ActionType.FOLD)).isGreaterThan(190);
+    assertThat(count(facingShove(hole, 5), ActionType.FOLD)).isGreaterThan(150);
+  }
+
+  @Test
+  void aPlayerWhoKeepsShovingGetsCalledWithMiddlingHands() {
+    String middling = "Kc 7d";
+    int callsAtFirst = count(facingShove(middling, 0), ActionType.CALL);
+    int callsAfterThreeShoves = count(facingShove(middling, 3), ActionType.CALL);
+
+    assertThat(callsAtFirst).as("respects a first shove").isLessThan(80);
+    assertThat(callsAfterThreeShoves).as("stops believing a habitual shover").isGreaterThan(150);
+  }
+
+  @Test
+  void aShoveIntoSeveralPlayersIsJudgedAgainstTheOnesAlreadyIn() {
+    // Three opponents are still in the hand, but only the shover has put the money in.
+    Spot spot = new Spot(Cards.of("As Qd"), List.of(), 3, 515, 490, BB, 490, 500, false, 500,
+        500, BB, 1, 0);
+    assertThat(count(spot, ActionType.CALL)).isGreaterThan(190);
+  }
+
   @Test
   void raisesAlwaysFitTheLegalRange() {
     Random random = new Random(7);
