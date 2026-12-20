@@ -5,13 +5,13 @@ Hold'em for chips against friends or bots.
 
 **Java 21 · Spring Boot 4 · WebSocket/STOMP · PostgreSQL · Redis · React 19 + TypeScript · Docker · GitHub Actions**
 
-| Your turn on the flop | Showdown |
+| Your turn, with your hand named as you play | Showdown |
 |---|---|
-| ![A four-seat table on the flop: community cards, the pot, two folded bots, the player's hole cards and an action bar with Check and Bet](docs/screenshots/table-your-turn.png) | ![Showdown: the winning five cards lit on the board and in the winner's hand, the pot awarded, and each seat's result](docs/screenshots/table-showdown.png) |
+| ![A four-seat table on the flop: community cards, the pot, a folded bot, the player's hole cards labelled "Pair of Twos", and an action bar with Check and Bet](docs/screenshots/table-your-turn.png) | ![Showdown: the winning five cards lit on the board and in the winner's hand, the pot awarded, and each seat's result](docs/screenshots/table-showdown.png) |
 
 | Final standings with rating changes | Hand-by-hand history |
 |---|---|
-| ![Final standings showing placement, net chips and rating before and after](docs/screenshots/results.png) | ![Match history: standings, then each hand's board, pot, shown cards and results](docs/screenshots/history.png) |
+| ![Final standings for all four seats: placement, net chips and rating before and after](docs/screenshots/results.png) | ![Match history: standings, then each hand's board, pot, shown cards and results](docs/screenshots/history.png) |
 
 ## Features
 
