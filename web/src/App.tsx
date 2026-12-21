@@ -15,7 +15,7 @@ export default function App() {
   if (state.status === 'loading') {
     return (
       <div className="splash" role="status">
-        Loading Card Arena…
+        Loading Texas Hold'em Arena…
       </div>
     )
   }

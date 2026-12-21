@@ -1,0 +1,41 @@
+/* --- Sign in ---------------------------------------------------------------------- */
+
+.auth {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 4rem);
+  width: min(960px, 100%);
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+
+.auth-hero h1 {
+  font-size: clamp(2.2rem, 6vw, 3.5rem);
+}
+
+.auth-suits {
+  color: var(--accent);
+  font-size: 1.5rem;
+  letter-spacing: 0.4rem;
+}
+
+.auth-tagline {
+  max-width: 28rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.auth-switch {
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+

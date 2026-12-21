@@ -210,3 +210,58 @@ describe('remainingMs', () => {
     expect(remainingMs(push(initialRoomState, snapshot()), 0)).toBeNull()
   })
 })
+
+describe('arriving out of step', () => {
+  it('keeps hole cards that arrive before the room itself is known', () => {
+    let state = roomReducer(initialRoomState, { type: 'hand', hand: hand() })
+    expect(state.hand).toEqual(hand())
+    expect(currentHand(state)).toBeNull()
+
+    state = push(state, snapshot({ status: 'PLAYING', handNumber: 1 }))
+    expect(currentHand(state)).toEqual(hand())
+  })
+
+  it('never shows cards from the table the viewer has just left', () => {
+    let state = push(initialRoomState, snapshot({ version: 40, status: 'PLAYING', handNumber: 1 }))
+    state = roomReducer(state, { type: 'hand', hand: hand() })
+
+    // Versions are counted per room, so the new room's low number still wins.
+    state = push(state, snapshot({ code: 'ZZZ999', version: 2, status: 'PLAYING', handNumber: 1 }))
+    expect(state.room?.code).toBe('ZZZ999')
+    expect(currentHand(state)).toBeNull()
+  })
+
+  it('accepts a REST view of a different room whatever its version', () => {
+    const state = push(initialRoomState, snapshot({ version: 40 }))
+    const next = roomReducer(state, {
+      type: 'view',
+      view: { room: snapshot({ code: 'ZZZ999', version: 2, name: 'other' }), hand: null },
+      receivedAt: 1_000_000,
+    })
+    expect(next.room?.name).toBe('other')
+  })
+
+  it('does not let a dropped snapshot disturb the clock', () => {
+    const live = push(
+      initialRoomState,
+      snapshot({ version: 9, serverTimeEpochMs: 102_000, deadlineEpochMs: 112_000 }),
+      100_000,
+    )
+    // A late duplicate, received three seconds on, carries an older server time.
+    const after = push(live, snapshot({ version: 8, serverTimeEpochMs: 101_000 }), 103_000)
+    expect(after.clockSkewMs).toBe(2_000)
+    expect(remainingMs(after, 103_000)).toBe(7_000)
+  })
+
+  it('counts down correctly when the local clock runs ahead of the server', () => {
+    // Local clock is 3 s fast; the deadline is 10 s after the server's "now".
+    const state = push(
+      initialRoomState,
+      snapshot({ serverTimeEpochMs: 100_000, deadlineEpochMs: 110_000 }),
+      103_000,
+    )
+    expect(state.clockSkewMs).toBe(-3_000)
+    expect(remainingMs(state, 103_000)).toBe(10_000)
+    expect(remainingMs(state, 112_000)).toBe(1_000)
+  })
+})

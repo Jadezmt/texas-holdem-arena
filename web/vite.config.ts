@@ -17,7 +17,9 @@ export default defineConfig({
     },
   },
   test: {
+    // Pure modules run in Node. Component tests opt into a DOM per file with a
+    // `@vitest-environment jsdom` comment.
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })

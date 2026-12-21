@@ -74,3 +74,18 @@ describe('seatPositions', () => {
     expect(seatPositions(9)).toHaveLength(MAX_SEATS)
   })
 })
+
+describe('the side of the rim a seat is on', () => {
+  const sides = (count: number) => seatPositions(count).map((position) => position.side)
+
+  it('follows the seats clockwise from the bottom', () => {
+    expect(sides(2)).toEqual(['bottom', 'top'])
+    expect(sides(4)).toEqual(['bottom', 'left', 'top', 'right'])
+    expect(sides(6)).toEqual(['bottom', 'left', 'left', 'top', 'right', 'right'])
+  })
+
+  it('leaves the top of an odd-sized table empty, with the seats split left and right', () => {
+    expect(sides(3)).toEqual(['bottom', 'left', 'right'])
+    expect(sides(5)).toEqual(['bottom', 'left', 'left', 'right', 'right'])
+  })
+})

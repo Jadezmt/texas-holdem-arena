@@ -125,6 +125,14 @@ describe('table sound cues', () => {
     expect(cuesFor(before, after, 'u9')).toEqual(['chips'])
   })
 
+  it('plays only the loudest action when several seats moved in one snapshot', () => {
+    const before = snapshot(3, { players: [player('u1'), player('u2'), player('u3')] })
+    const after = snapshot(4, {
+      players: [player('u1', ['FOLD', 0]), player('u2', ['ALL_IN', 500]), player('u3', ['CALL', 500])],
+    })
+    expect(cuesFor(before, after, 'u9')).toEqual(['allIn'])
+  })
+
   it('tells the viewer when it becomes their turn', () => {
     const before = snapshot(3, { turn: turn('u1', 1) })
     const after = snapshot(4, { players: [player('u1', ['CALL', 10]), player('u2')], turn: turn('u2', 2) })

@@ -206,7 +206,7 @@ export interface HandView {
   roomCode: string
   handNumber: number
   cards: Card[]
-  /** Best hand with the board so far; null before the flop. */
+  /** Best hand so far: a pair or high card from the hole cards alone before the flop. */
   handRank: HandRank | null
   bestCards: Card[] | null
 }

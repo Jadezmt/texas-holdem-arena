@@ -75,9 +75,15 @@ export function ActionBar({ turn, context, stack, connected, onAct }: ActionBarP
       return
     }
     // Whatever was typed is clamped first, so the button always sends what it shows.
-    const clamped = clampRaise(Number(draft), turn)
+    const clamped = typedAmount()
     choose(clamped)
     act(raiseRequest(turn, clamped))
+  }
+
+  /** The amount in the box, or the amount on the button while the box is empty. */
+  function typedAmount() {
+    const typed = Number(draft)
+    return draft.trim() !== '' && Number.isFinite(typed) ? clampRaise(typed, turn) : amount
   }
 
   // Latest handlers for the keyboard listener, which is attached once per decision.
@@ -178,7 +184,7 @@ export function ActionBar({ turn, context, stack, connected, onAct }: ActionBarP
                 setAmount(clampRaise(typed, turn))
               }
             }}
-            onBlur={() => choose(Number(draft))}
+            onBlur={() => choose(typedAmount())}
           />
         </div>
       )}

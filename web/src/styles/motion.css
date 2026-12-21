@@ -1,0 +1,62 @@
+/* --- Table motion ----------------------------------------------------------------- */
+
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-1.1rem) rotateY(75deg) scale(0.9);
+  }
+}
+
+@keyframes bump {
+  from {
+    color: #fff;
+    transform: scale(1.4);
+  }
+}
+
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.7);
+  }
+}
+
+@keyframes turn-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 10px rgb(242 201 76 / 35%);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 26px rgb(242 201 76 / 75%);
+  }
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0.6rem) scale(0.8);
+  }
+
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -1rem) scale(1.15);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -1.5rem) scale(1);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+

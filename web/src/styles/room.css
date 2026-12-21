@@ -1,0 +1,93 @@
+/* --- Room ------------------------------------------------------------------------- */
+
+.room {
+  display: grid;
+  gap: 1rem;
+}
+
+.room-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.room-code {
+  color: var(--text);
+  letter-spacing: 0.12em;
+}
+
+.room-stakes {
+  font-size: 0.9rem;
+}
+
+.room-stakes strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.room-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.room-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: clamp(0.6rem, 2vw, 1.1rem);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 6px);
+  background:
+    radial-gradient(900px 420px at 50% 40%, rgb(23 89 44 / 28%) 0%, transparent 70%),
+    var(--bg-raised);
+  box-shadow: var(--shadow);
+}
+
+.phase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 2.6rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-small);
+  background: rgb(0 0 0 / 38%);
+  font-weight: 700;
+}
+
+.phase-side {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+}
+
+.countdown {
+  min-width: 3.5rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 40%);
+  color: var(--accent);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.countdown.is-urgent {
+  background: var(--danger-bg);
+  color: var(--danger);
+  animation: pulse 1s ease-in-out infinite;
+}
+

@@ -17,7 +17,7 @@ public class OpenApiConfig {
   OpenAPI cardArenaOpenApi() {
     return new OpenAPI()
         .info(new Info()
-            .title("Card Arena API")
+            .title("Texas Hold'em Arena API")
             .version("2.0.0")
             .description("REST API for accounts, rooms, match history and the leaderboard. "
                 + "Live game state is delivered over STOMP at /ws."))

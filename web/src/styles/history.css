@@ -1,0 +1,72 @@
+/* --- History ---------------------------------------------------------------------- */
+
+.history-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.history-row {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--bg-sunken);
+}
+
+.history-toggle {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto 3.5rem 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.history-toggle:hover {
+  background: rgb(255 255 255 / 4%);
+}
+
+.history-main {
+  display: grid;
+  min-width: 0;
+}
+
+.history-main strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-chips,
+.history-rating {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.history-chips small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.history-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  overflow-x: auto;
+  padding: 0.5rem 0.9rem 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.history-round {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.history-note {
+  padding: 0.5rem 0;
+}
+

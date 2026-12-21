@@ -1,0 +1,437 @@
+.table-seats {
+  display: contents;
+}
+
+.seat-slot {
+  position: absolute;
+  top: calc(50% + var(--sy) * var(--ry));
+  left: calc(50% + var(--sx) * var(--rx));
+  z-index: 2;
+  transform: translate(-50%, -50%);
+}
+
+/* The bottom seat is the viewer's: pinned to the edge so its larger cards always fit. */
+.seat-slot.side-bottom {
+  top: auto;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.seat-pod {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  width: var(--pod-w);
+  transition:
+    opacity 200ms ease,
+    filter 200ms ease;
+}
+
+/* Cards beside the name plate rather than above it: the bottom of the table is short. */
+.side-bottom .seat-pod {
+  grid-template-columns: auto var(--pod-w);
+  grid-template-areas:
+    'cards label'
+    'cards plate';
+  align-items: end;
+  column-gap: 0.6rem;
+  width: auto;
+}
+
+.side-bottom .seat-cards {
+  grid-area: cards;
+  margin-bottom: 0;
+}
+
+.side-bottom .seat-plate {
+  grid-area: plate;
+}
+
+.side-bottom .seat-label {
+  grid-area: label;
+}
+
+/*
+ * The name of the viewer's hand, pinned across the bottom edge of their hole cards so it
+ * is always in view without taking a row of its own.
+ */
+.made-hand {
+  z-index: 3;
+  padding: 0.12rem 0.6rem;
+  border: 1px solid rgb(242 201 76 / 55%);
+  border-radius: 999px;
+  background: rgb(12 22 16 / 94%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 45%);
+  color: var(--accent, #f2c94c);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.side-bottom .made-hand {
+  grid-area: cards;
+  align-self: end;
+  justify-self: center;
+  transform: translateY(55%);
+}
+
+.sound-toggle {
+  min-width: 2.4rem;
+  padding-inline: 0.5rem;
+}
+
+.seat-cards {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 0.2rem;
+  margin-bottom: -0.55rem;
+}
+
+.seat-cards .card {
+  flex: none;
+  max-width: none;
+}
+
+.seat-cards > * {
+  animation: deal-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.seat-cards > :nth-child(2) {
+  animation-delay: 110ms;
+}
+
+.seat-cards .card-back:first-child {
+  rotate: -5deg;
+}
+
+.seat-cards .card-back:nth-child(2) {
+  margin-left: -0.9rem;
+  rotate: 6deg;
+}
+
+.seat-plate {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.35rem;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: 999px;
+  background: rgb(8 16 12 / 94%);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 45%);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.seat-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #24362d;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.seat-id {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+  text-align: left;
+}
+
+.seat-name {
+  overflow: hidden;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.seat-stack.muted {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.seat-out {
+  color: var(--danger);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.seat-markers {
+  position: absolute;
+  top: -0.65rem;
+  left: -0.25rem;
+  display: flex;
+  gap: 0.15rem;
+}
+
+.seat-markers .tag {
+  margin-left: 0;
+  background: var(--bg);
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 50%);
+}
+
+.marker-dealer {
+  background: #f6f1e4;
+  color: #16130a;
+}
+
+.marker-blind {
+  border: 1px solid #3f6fa0;
+  background: #12283c;
+  color: var(--info);
+}
+
+.seat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.3rem;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 55%);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.seat-label:empty {
+  visibility: hidden;
+}
+
+.seat-label .tag {
+  margin-left: 0;
+}
+
+.tone-raise {
+  color: #ffb86b;
+}
+
+.tone-call {
+  color: var(--success);
+}
+
+.tone-fold {
+  color: var(--muted);
+}
+
+.tone-blind {
+  color: var(--info);
+}
+
+.tone-turn {
+  color: var(--accent);
+}
+
+.tone-win {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tag-allin {
+  border-color: #e5484d;
+  color: #ff9a9d;
+}
+
+.seat-pod.is-me .seat-plate {
+  border-color: rgb(242 201 76 / 55%);
+}
+
+.seat-pod.is-turn .seat-plate {
+  border-color: var(--accent);
+  animation: turn-glow 1.5s ease-in-out infinite;
+}
+
+.seat-pod.is-folded .seat-plate,
+.seat-pod.is-folded .seat-cards {
+  opacity: 0.5;
+}
+
+.seat-pod.is-folded .seat-cards {
+  filter: grayscale(0.8);
+}
+
+.seat-pod.is-out {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.seat-pod.is-offline .seat-avatar {
+  opacity: 0.45;
+}
+
+.seat-pod.is-winner .seat-plate {
+  border-color: var(--accent);
+  background: rgb(60 48 10 / 96%);
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 28px rgb(242 201 76 / 60%);
+}
+
+.seat-empty .seat-plate {
+  border-style: dashed;
+  background: rgb(8 16 12 / 55%);
+  box-shadow: none;
+}
+
+.seat-empty .seat-id {
+  justify-items: start;
+  gap: 0.15rem;
+  font-size: 0.84rem;
+}
+
+.seat-markers.is-waiting {
+  top: -1.05rem;
+  right: -0.2rem;
+  left: auto;
+}
+
+/* A small round button on the corner of a bot's plate. */
+.seat-remove {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.45rem;
+  z-index: 2;
+  width: 1.6rem;
+  min-height: 1.6rem;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.seat-won {
+  position: absolute;
+  top: -0.4rem;
+  left: 50%;
+  z-index: 3;
+  color: var(--accent);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 80%);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: float-up 2.4s ease-out both;
+}
+
+/* A draining bar under the plate of the seat whose turn it is. */
+.turn-clock {
+  position: absolute;
+  right: 14%;
+  bottom: -0.3rem;
+  left: 14%;
+  height: 0.28rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 70%);
+}
+
+.turn-clock-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 220ms linear;
+}
+
+.turn-clock.is-urgent .turn-clock-fill {
+  background: var(--danger);
+}
+
+/*
+ * A seat's bet lies on the felt next to the seat, on the side facing the middle. Hanging
+ * it off the seat (rather than placing it on a ring of its own) keeps it clear of the board
+ * at every table size.
+ */
+.bet-spot {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid rgb(242 201 76 / 45%);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 62%);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: chip-in 280ms ease-out both;
+}
+
+.side-left .bet-spot {
+  left: calc(100% + 0.35rem);
+  --from-x: -1.5rem;
+}
+
+.side-right .bet-spot {
+  right: calc(100% + 0.35rem);
+  --from-x: 1.5rem;
+}
+
+/* Seats above the board keep their bet up beside their cards, seats below it down beside
+   their name, so a side bet never lands on the community cards. */
+.side-left.is-upper .bet-spot,
+.side-right.is-upper .bet-spot {
+  top: 0.5rem;
+}
+
+.side-left.is-lower .bet-spot,
+.side-right.is-lower .bet-spot {
+  bottom: 1.9rem;
+}
+
+.side-top .bet-spot {
+  top: calc(100% + 0.25rem);
+  left: 50%;
+  translate: -50% 0;
+  --from-y: -1.5rem;
+}
+
+.side-bottom .bet-spot {
+  bottom: calc(100% + 0.45rem);
+  left: 50%;
+  translate: -50% 0;
+  --from-y: 1.5rem;
+}
+

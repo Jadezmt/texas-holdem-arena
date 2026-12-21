@@ -1,0 +1,47 @@
+/* --- Chat ------------------------------------------------------------------------- */
+
+.chat {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  max-height: 32rem;
+}
+
+.chat > h2 {
+  margin-bottom: 0;
+}
+
+.chat-log {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  min-height: 10rem;
+  padding: 0.25rem;
+  overflow-y: auto;
+}
+
+.chat-line {
+  display: grid;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--radius-small);
+  background: var(--bg-sunken);
+  overflow-wrap: anywhere;
+}
+
+.chat-line.is-me {
+  background: #1f2c1d;
+}
+
+.chat-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.5rem;
+}
+

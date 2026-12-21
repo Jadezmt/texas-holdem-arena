@@ -1,0 +1,59 @@
+/* --- Cards ------------------------------------------------------------------------ */
+
+.card {
+  display: block;
+  border-radius: 6%;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 45%);
+  user-select: none;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease,
+    filter 200ms ease;
+}
+
+.card-xs {
+  width: 1.9rem;
+}
+
+.card-sm {
+  width: 2.6rem;
+}
+
+.card-md {
+  width: clamp(3.2rem, 7vw, 4.4rem);
+}
+
+.card-lg {
+  width: clamp(3.3rem, 15vw, 7.25rem);
+}
+
+/* A face-down card: a red lattice inside a white border. */
+.card-back {
+  aspect-ratio: 500 / 726;
+  border: 2px solid #f4efe6;
+  background:
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 10%) 0 3px, transparent 3px 8px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 10%) 0 3px, transparent 3px 8px),
+    #8a1a25;
+}
+
+/* The viewer's own best hand while playing: a quiet gold edge. */
+.card.is-made {
+  box-shadow:
+    0 0 0 2px rgb(242 201 76 / 80%),
+    0 3px 10px rgb(0 0 0 / 45%);
+}
+
+/* The winning five at showdown: lifted and lit. */
+.card.is-win {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 0 20px rgb(242 201 76 / 70%);
+  transform: translateY(-0.3rem);
+}
+
+.card.is-dim {
+  filter: brightness(0.5);
+}
+

@@ -1,0 +1,128 @@
+/* --- Under the table: the viewer's controls, or what just happened ------------------- */
+
+.dock {
+  display: grid;
+  align-content: start;
+  min-height: 6.75rem;
+}
+
+.dock-note {
+  align-self: center;
+  padding: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.final-standings {
+  display: grid;
+  gap: 0.6rem;
+  overflow-x: auto;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 30%);
+}
+
+.action-bar {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid rgb(242 201 76 / 35%);
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 38%);
+  animation: rise-in 220ms ease-out both;
+}
+
+.raise-row {
+  display: grid;
+  grid-template-columns: auto minmax(6rem, 1fr) 6.5rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.raise-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.raise-sizes .is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.raise-slider {
+  min-height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.raise-input {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.action-main {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-action {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 3.1rem;
+  font-size: 1.02rem;
+}
+
+.btn-action kbd {
+  padding: 0 0.3rem;
+  border: 1px solid currentcolor;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.65rem;
+  opacity: 0.55;
+}
+
+.btn-fold {
+  border-color: #6b2f2a;
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-fold:hover:not(:disabled) {
+  background: #4d1d1a;
+}
+
+.btn-call {
+  border-color: #2f7a55;
+  background: #17402c;
+  color: #d7ffe9;
+}
+
+.btn-call:hover:not(:disabled) {
+  background: #1e5239;
+}
+
+.btn-raise {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-raise:hover:not(:disabled) {
+  background: #ffd965;
+}
+
+.btn-raise.is-all-in {
+  border-color: #e5484d;
+  background: #e5484d;
+  color: #fff;
+}
+
+.btn-raise.is-all-in:hover:not(:disabled) {
+  background: #f2555a;
+}
+

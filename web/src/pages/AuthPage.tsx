@@ -52,7 +52,7 @@ export function AuthPage() {
         <p className="auth-suits" aria-hidden="true">
           ♠ ♥ ♣ ♦
         </p>
-        <h1>Card Arena</h1>
+        <h1>Texas Hold&apos;em Arena</h1>
         <p className="auth-tagline">
 No-limit Texas Hold'em with friends or bots. Real-time tables, a chip wallet, ranked
           matches.

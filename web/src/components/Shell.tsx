@@ -19,7 +19,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </a>
       <header className="topbar">
         <Link to="/" state={STAY_IN_LOBBY} className="brand">
-          <span aria-hidden="true">♠</span> Card Arena
+          <span aria-hidden="true">♠</span> Texas Hold&apos;em Arena
         </Link>
         <nav className="topnav" aria-label="Main">
           <NavLink to="/" end state={STAY_IN_LOBBY}>

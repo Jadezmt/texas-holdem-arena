@@ -1,0 +1,34 @@
+/* Between matches the middle of the felt holds the start controls. */
+.waiting {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  max-width: 21rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  background: rgb(0 0 0 / 42%);
+}
+
+.waiting-actions {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.stage-note {
+  color: var(--text);
+  text-align: center;
+}
+
+.stage-warning,
+.buy-in-note {
+  max-width: 26rem;
+  text-align: center;
+}
+
+.stage-warning a {
+  color: inherit;
+  font-weight: 700;
+}
+

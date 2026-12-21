@@ -5,7 +5,7 @@ import App from './App'
 import { AuthProvider } from './auth/AuthProvider'
 import { ToastProvider } from './components/ToastProvider'
 import { installAudioUnlock } from './sound/audio'
-import './styles.css'
+import './styles/index.css'
 
 installAudioUnlock()
 

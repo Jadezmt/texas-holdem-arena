@@ -1,13 +1,15 @@
-# Card Arena — Real-Time Texas Hold'em
+# Texas Hold'em Arena
 
 A real-time multiplayer poker platform. Sign in, open a table, and play No-Limit Texas
 Hold'em for chips against friends or bots.
 
 **Java 21 · Spring Boot 4 · WebSocket/STOMP · PostgreSQL · Redis · React 19 + TypeScript · Docker · GitHub Actions**
 
+![One hand against three bots, from the deal to the showdown: calling before the flop, betting half the pot, and the pot being awarded](docs/demo.gif)
+
 | Your turn, with your hand named as you play | Showdown |
 |---|---|
-| ![A four-seat table on the flop: community cards, the pot, a folded bot, the player's hole cards labelled "Pair of Twos", and an action bar with Check and Bet](docs/screenshots/table-your-turn.png) | ![Showdown: the winning five cards lit on the board and in the winner's hand, the pot awarded, and each seat's result](docs/screenshots/table-showdown.png) |
+| ![A four-seat table on the flop: community cards, the pot, two folded bots, the player's hole cards labelled "Ten high", and an action bar with Fold, Call and Raise](docs/screenshots/table-your-turn.png) | ![Showdown: the winning five cards lit on the board and in the winner's hand, the pot awarded, and each seat's result](docs/screenshots/table-showdown.png) |
 
 | Final standings with rating changes | Hand-by-hand history |
 |---|---|
@@ -86,8 +88,8 @@ To try multiplayer alone, sign in as a second user in a private window, or add b
 ## Tests
 
 ```bash
-./gradlew build            # 233 backend tests (unit + integration)
-cd web && npm run test     # 103 client tests
+./gradlew build            # 247 backend tests (unit + integration)
+cd web && npm run test     # 254 client tests (logic + components)
 ```
 
 Integration tests run against real PostgreSQL and Redis through Testcontainers, and include
@@ -118,3 +120,7 @@ web/      React + TypeScript client and nginx config
 docker-compose.yml          PostgreSQL + Redis, and the full stack with --profile app
 .github/workflows/ci.yml    Build, test and image checks
 ```
+
+## License
+
+[MIT](LICENSE)

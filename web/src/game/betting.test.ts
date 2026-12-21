@@ -184,3 +184,28 @@ describe('seat action labels', () => {
     expect(streetLabel('RIVER')).toBe('River')
   })
 })
+
+describe('awkward amounts', () => {
+  it('rounds half of an odd pot to a whole chip', () => {
+    // Half of 15 is 7.5: there are no half chips, so the bet is 8.
+    expect(potRaiseTo(0.5, { pot: 15, currentBet: 0, myBet: 0 })).toBe(8)
+  })
+
+  it('leaves one legal amount when the minimum raise is the whole stack', () => {
+    const shove = turn({ minRaiseTo: 180, maxRaiseTo: 180 })
+    expect(clampRaise(40, shove)).toBe(180)
+    expect(clampRaise(1000, shove)).toBe(180)
+    expect(raiseRequest(shove, 60)).toEqual({ actionId: 7, type: 'RAISE', amount: 180 })
+    expect(raiseLabel(180, shove, 60)).toBe('All-in 180')
+  })
+
+  it('calls a pot-sized raise all-in when the stack cannot cover it', () => {
+    // Facing 20 into 50: half pot is 55 and a pot raise would be 90, but only 80 is behind.
+    const sizes = quickSizes(turn({ minRaiseTo: 40, maxRaiseTo: 80 }), { pot: 50, currentBet: 20, myBet: 0 })
+    expect(sizes.map((size) => [size.key, size.amount])).toEqual([
+      ['min', 40],
+      ['half', 55],
+      ['allin', 80],
+    ])
+  })
+})

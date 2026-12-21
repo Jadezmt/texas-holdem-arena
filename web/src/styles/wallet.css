@@ -1,0 +1,71 @@
+/* --- Wallet ----------------------------------------------------------------------- */
+
+.wallet {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.wallet .panel-head {
+  margin-bottom: 0;
+}
+
+.wallet-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: var(--radius-small);
+  background: var(--bg-sunken);
+}
+
+.wallet-summary .bonus-button {
+  width: auto;
+  margin-bottom: 0;
+}
+
+.wallet-summary .bonus-claimed {
+  margin-bottom: 0;
+}
+
+.wallet-balance {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.wallet-balance-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.wallet-balance-amount .chip-icon {
+  font-size: 1.4rem;
+}
+
+.wallet-heading {
+  margin-top: 0.5rem;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.wallet-table th[scope='row'] {
+  font-weight: 600;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
