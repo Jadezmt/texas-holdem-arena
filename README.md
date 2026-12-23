@@ -3,7 +3,6 @@
 A real-time multiplayer poker platform. Sign in, open a table, and play No-Limit Texas
 Hold'em for chips against friends or bots.
 
-**Java 21 · Spring Boot 4 · WebSocket/STOMP · PostgreSQL · Redis · React 19 + TypeScript · Docker · GitHub Actions**
 
 ![One hand against three bots, from the deal to the showdown: calling before the flop, betting half the pot, and the pot being awarded](docs/demo.gif)
 
