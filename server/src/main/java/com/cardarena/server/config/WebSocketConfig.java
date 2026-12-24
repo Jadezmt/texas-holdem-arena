@@ -20,7 +20,7 @@ import org.springframework.web.socket.config.annotation.WebSocketTransportRegist
  *   <li>{@code /user/queue/hand} - the caller's own cards; never broadcast</li>
  *   <li>{@code /user/queue/wallet} - the caller's chip balance, whenever it changes</li>
  *   <li>{@code /user/queue/errors} - rejected commands</li>
- *   <li>{@code /app/rooms/{code}/play}, {@code /fold}, {@code /chat} - client commands</li>
+ *   <li>{@code /app/rooms/{code}/action}, {@code /chat} - client commands</li>
  * </ul>
  */
 @Configuration
